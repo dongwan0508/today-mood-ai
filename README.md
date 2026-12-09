@@ -1,92 +1,42 @@
-# Facial-expression-recognition
-Facial expression recognition using Pytorch on FER2013 dataset, achieving accuracy 72.53% (state of the art: 75.2%)
+# 😊 오늘의 기분 진단 AI (Today's Mood AI)
 
-## Installation
+사용자의 얼굴 표정을 실시간 웹캠 또는 이미지로 분석하여 대표 감정을 진단하고, 그에 맞는 **자연스러운 한국어 음성 응원**과 **맞춤 추천곡(유튜브 자동 재생)**을 제공하는 로컬 웹 애플리케이션입니다.
 
-* Clone this repository (only support Python 3+)
-* Download FER2013 dataset in [Kaggle](https://www.kaggle.com/c/challenges-in-representation-learning-facial-expression-recognition-challenge)
-* Download VGG19 pretrained ([Google Drive](https://drive.google.com/file/d/15qjJjOEWvzcAvJIwZfl7nFlk4Nw76VG1/view?usp=sharing))
-* Install requirements:
-```
-pip install -r requirements.txt
-```
+## ✨ 주요 기능 및 개선 사항
 
-## FER2013 Dataset
+### 1. 실전 환경 인식률 개선 (전처리 및 추론 고도화)
+- **얼굴 영역 자동 검출:** OpenCV Haar Cascade를 활용해 전체 이미지에서 얼굴 영역만 정확히 추출하고 바운딩 박스로 시각화
+- **조명 보정 (CLAHE):** 다양한 실내·웹캠 조명 환경에서도 표정 특징이 뚜렷하도록 적응형 히스토그램 평활화(`CLAHE`) 적용
+- **추론 안정화 (TTA):** `TenCrop` 기반 Test-Time Augmentation을 적용해 10개 영역의 예측 확률을 평균 내어 단일 크롭 대비 예측 안정성 향상
 
-The data consists of 48x48 pixel grayscale images of faces, 7 class (0=Angry, 1=Disgust, 2=Fear, 3=Happy, 4=Sad, 5=Surprise, 6=Neutral). The training set consists of 28,709 examples. The validation set consists of 3,589 examples. The test set consists of 3,589 examples.
+### 2. 단순 감정 분류기를 넘어선 인터랙티브 케어 서비스
+- **Top-3 감정 확률 시각화:** 7가지 감정(Angry, Disgust, Fear, Happy, Sad, Surprise, Neutral) 중 상위 3개 감정의 확률 분포를 직관적인 프로그레스 바로 표시
+- **자연스러운 신경망 음성 응원 (`edge-tts`):** 단순 텍스트 출력이나 기계음 대신, 감정별 공감·위로 문구를 랜덤 선택해 자연스러운 한국어 음성으로 전달
+- **감정별 맞춤 음악 추천 및 자동 재생:** 기분 전환과 공감을 돕는 대중 인기곡 큐레이션과 함께, **음성 응원이 종료되면 유튜브 추천곡이 자동으로 재생**되도록 연동
 
-## Training
+### 3. Streamlit 기반 웹 UI 및 프라이버시 보호
+- **사용자 친화적 웹 인터페이스:** 기존 터미널(CLI) 실행 방식에서 벗어나 브라우저 기반의 직관적인 UI로 개선 (키보드 `Space` 바 즉시 촬영 지원)
+- **로컬 환경 프라이버시 보장:** 모든 얼굴 영상 분석이 사용자 로컬 PC(`localhost`) 메모리 내에서만 처리되며 외부 서버로 전송·저장되지 않음
 
-Run file `train.py`:
-```
-python train.py --dataset_root path/to/file/fer2013.csv --model_name "VGG19" --checkpoint path/to/the/checkpoint --bs ... --lr ...
-```
+## 🛠️ 설치 및 실행 방법
 
-## Evaluation
-
-Run file `eval.py`:
-```
-python eval.py --dataset_root path/to/file/fer2013.csv --trained_model path/to/the/trained/model
-```
-Example:
-```
-python eval.py --dataset_root ./fer2013/fer2013.csv --trained_model model_state.pth.tar
+### 1. 저장소 클론 및 폴더 이동
+```bash
+git clone https://github.com/dongwan0508/today-mood-ai.git
+cd today-mood-ai
 ```
 
-## Performance
-
-Model VGG19 achieved 72.53% accuracy on test set (state of the art 75.2%: [paper](https://arxiv.org/pdf/1612.02903.pdf))
-Class-wise accuracy:
-
-|  Class      |   Accuracy   |
-| :---------: | :----------: |
-|    Angry    |    65.78     |
-|   Disgust   |    72.77     |
-|    Fear     |    55.49     |
-|    Happy    |    89.87     |
-|    Sad      |    62.69     |
-|  Surprise   |    82.69     |
-|   Neutral	  |    70.77     |
-
-## Face Detection
-
-* [x] Haar Cascades
-* [x] MTCNN (from link [here](https://github.com/ipazc/mtcnn))
-
-## Demo
-
-Predict image, run `image_demo.py`:
-```
-python image_demo.py --trained_model path/to/the/trained/model --mode "haarcascade"(or "mtcnn") --input path/to/input/image --output path/to/output/image
-```
-Example:
-```
-python image_demo.py --trained_model model_state.pth.tar --mode "haarcascade" --input ./input.jpg --output ./out.jpg
+### 2. 필수 패키지 설치
+```bash
+pip install torch torchvision opencv-python pillow numpy streamlit edge-tts
 ```
 
+### 3. 웹 애플리케이션 실행
+```bash
+streamlit run today_mood.py
 ```
-python image_demo.py --trained_model model_state.pth.tar --mode "mtcnn" --input ./input.jpg --output ./out.jpg
-```
+실행 후 브라우저가 열리면 **웹캠 촬영(스페이스바)** 또는 **사진 파일 업로드**를 통해 바로 사용할 수 있습니다.
 
-With video, run `video_demo.py`:
-```
-python video_demo.py --trained_model path/to/the/trained/model --input path/to/input/video --output path/to/output/video --save_fps 24
-```
-
-![alt text](https://github.com/anhtuan85/Facial-expression-recognition/blob/master/images/out1.png)
-
-![alt text](https://github.com/anhtuan85/Facial-expression-recognition/blob/master/images/out3.jpg)
-
-Some example in folder ```images```
-
-## Create simple app
-Install `streamlit` and run file `app.py` to facial expression recognition and face detection using Haarcascade:
-
-```
-streamlit run app.py
-```
-
-## TODO
-I hope to complete the to-do list in the near future:
-* [x] Improve model face detection and classifier
-* [x] Demo with video
+## 📚 참고 코드 (Reference)
+- **원본 베이스 코드:** [https://github.com/anhtuan85/Facial-expression-recognition](https://github.com/anhtuan85/Facial-expression-recognition)
+- **활용 범위:** 원본 저장소의 FER2013 기반 학습/모델 구조를 베이스로 활용하여, 실제 웹캠·이미지 추론을 위한 전처리 파이프라인, 음성 합성, 유튜브 추천 연동 및 Streamlit 웹 서비스를 새롭게 구현했습니다.

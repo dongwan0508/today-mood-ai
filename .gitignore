@@ -1,0 +1,33 @@
+# 개인 얼굴 사진 및 테스트/결과 이미지 (유출 방지)
+images/
+results/
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.webp
+
+# 임시 생성 음성 파일
+temp_voice.mp3
+*.mp3
+*.wav
+
+# 데이터셋 (용량이 크므로 제외)
+data/
+fer2013/
+fer2013.csv
+
+# 파이썬 및 가상환경 캐시
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# 환경 변수 및 에디터 설정
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.dbmodel_state.pth.tar 
